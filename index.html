@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sushmitha Mercy | AI &amp; Business Systems Leader</title>
+<meta name="description" content="Sushmitha Mercy sets AI strategy and ships agentic products on Claude and Agentforce, built on top of the systems a business already runs on.">
+<meta property="og:title" content="Sushmitha Mercy | AI &amp; Business Systems Leader">
+<meta property="og:description" content="AI strategy, agentic products and the business systems underneath them.">
+<meta property="og:image" content="img/sushmitha-mercy.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b6e5a'/%3E%3Ctext x='32' y='43' font-family='Arial' font-weight='700' font-size='30' fill='white' text-anchor='middle'%3ESM%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+/* Layout idea: a building at night. The hero is dark, with signals rising through a grid of
+   lit windows; everything below is daylight. One light theme for every visitor, by choice. */
+:root {
+  --bg: #f2f4ef;
+  --surface: #ffffff;
+  --ink: #10211c;
+  --muted: #55645e;
+  --line: #d3dad2;
+  --accent: #0b6e5a;
+  --accent-soft: #e1eee9;
+  --signal: #a8570c;
+  --night: #0a1a16;
+  --night-2: #10271f;
+  --glow: #5ad1b1;
+  --amber: #f0b45e;
+  --on-night: #e9f1ed;
+  --on-night-muted: #9fb4ab;
+  --font-display: "Bricolage Grotesque", "Arial Narrow", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+img { max-width: 100%; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible, summary:focus-visible, .btn:focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; border-radius: 4px; }
+.wrap { max-width: 70rem; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2.5rem); }
+.mono { font-family: var(--font-mono); font-size: 0.76rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
+p { margin: 0; }
+
+/* nav */
+.bar { position: sticky; top: 0; z-index: 10; background: rgba(10, 26, 22, 0.86); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255,255,255,0.08); }
+.nav { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; justify-content: space-between; align-items: center; padding: 0.8rem 0; }
+.nav .me { display: flex; align-items: center; gap: 0.6rem; font-family: var(--font-display); font-weight: 800; font-size: 1.05rem; color: var(--on-night); text-decoration: none; }
+.nav .me img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; }
+.nav ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; list-style: none; margin: 0; padding: 0; }
+.nav ul a { color: var(--on-night-muted); text-decoration: none; font-size: 0.93rem; transition: color 0.15s; }
+.nav ul a:hover { color: var(--glow); }
+
+/* hero */
+.hero { position: relative; background: radial-gradient(120% 90% at 85% 10%, var(--night-2), var(--night) 60%); color: var(--on-night); overflow: hidden; }
+#grid { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hero-in { position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: clamp(1.5rem, 5vw, 4rem); align-items: center; padding: clamp(2.75rem, 7vw, 5.5rem) 0 clamp(2.25rem, 5vw, 3.5rem); }
+.hero .mono { color: var(--glow); }
+.hero h1 { font-weight: 800; font-size: clamp(2.4rem, 6vw, 4.5rem); line-height: 0.98; letter-spacing: -0.035em; margin: 1rem 0 1.25rem; }
+.hero h1 em { font-style: normal; background: linear-gradient(90deg, var(--glow), var(--amber)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero h1 span { display: inline-block; animation: up 0.7s cubic-bezier(.2,.7,.2,1) both; }
+.hero h1 span:nth-child(2) { animation-delay: 0.08s; } .hero h1 span:nth-child(3) { animation-delay: 0.16s; }
+.lede { max-width: 33rem; font-size: 1.17rem; color: var(--on-night-muted); animation: up 0.7s 0.28s cubic-bezier(.2,.7,.2,1) both; }
+.lede strong { color: var(--on-night); font-weight: 600; }
+.cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.6rem; animation: up 0.7s 0.4s cubic-bezier(.2,.7,.2,1) both; }
+.btn { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; font-size: 0.98rem; padding: 0.7rem 1.2rem; border-radius: 999px; text-decoration: none; transition: transform 0.15s, background 0.15s, box-shadow 0.15s; }
+.btn.primary { background: var(--glow); color: #06241d; }
+.btn.primary:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -10px var(--glow); }
+.btn.ghost { color: var(--on-night); border: 1px solid rgba(255,255,255,0.25); }
+.btn.ghost:hover { border-color: var(--glow); color: var(--glow); }
+@keyframes up { from { transform: translateY(22px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.portrait { position: relative; width: min(100%, 20rem); aspect-ratio: 1; margin: 0 auto; animation: up 0.9s 0.2s cubic-bezier(.2,.7,.2,1) both; }
+.portrait .ring { position: absolute; inset: -10px; border-radius: 50%; background: conic-gradient(from 0deg, var(--glow), transparent 30%, var(--amber) 55%, transparent 80%, var(--glow)); animation: spin 14s linear infinite; }
+.portrait .photo { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; border: 5px solid var(--night); background: var(--night-2); }
+.portrait .photo img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.07); display: block; }
+.badge { position: absolute; display: flex; align-items: center; gap: 0.45rem; background: #ffffff; color: var(--ink); font-weight: 600; font-size: 0.86rem; padding: 0.42rem 0.75rem; border-radius: 999px; box-shadow: 0 10px 26px -10px rgba(0,0,0,0.6); animation: bob 5s ease-in-out infinite; }
+.badge img { height: 18px; width: auto; display: block; }
+.badge.b1 { top: 4%; left: -12%; } .badge.b2 { bottom: 12%; right: -14%; animation-delay: -2.5s; } .badge.b3 { bottom: -4%; left: 2%; animation-delay: -1.2s; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes bob { 50% { transform: translateY(-9px); } }
+
+.glance { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid rgba(255,255,255,0.12); }
+.glance div { padding: 1.2rem 1.25rem 1.5rem 0; }
+.glance div + div { padding-left: 1.25rem; border-left: 1px solid rgba(255,255,255,0.12); }
+.num { font-family: var(--font-display); font-weight: 800; font-size: 2.3rem; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.glance .num { color: var(--amber); }
+.glance p { font-size: 0.9rem; color: var(--on-night-muted); line-height: 1.35; margin-top: 0.4rem; }
+
+/* platforms marquee */
+.platforms { border-bottom: 1px solid var(--line); background: var(--surface); padding: 0.9rem 0; overflow: hidden; display: flex; align-items: center; gap: 1.5rem; }
+.platforms .label { flex: none; padding-left: clamp(1rem, 4vw, 2.5rem); }
+.marquee { overflow: hidden; flex: 1; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.track { display: flex; gap: 2.5rem; width: max-content; animation: slide 36s linear infinite; }
+.marquee:hover .track { animation-play-state: paused; }
+.brand { display: flex; align-items: center; gap: 0.5rem; font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; white-space: nowrap; color: var(--ink); }
+.brand img { height: 22px; width: auto; }
+.brand i { width: 9px; height: 9px; border-radius: 50%; background: var(--c, var(--accent)); display: inline-block; }
+@keyframes slide { to { transform: translateX(-50%); } }
+
+/* sections */
+section { padding: clamp(2.5rem, 6vw, 4.25rem) 0 0; }
+section.last { padding-bottom: clamp(2.5rem, 6vw, 4.25rem); }
+.head { margin-bottom: 1.4rem; }
+.head h2 { font-weight: 800; font-size: clamp(1.7rem, 3.4vw, 2.5rem); letter-spacing: -0.03em; line-height: 1.05; margin-top: 0.4rem; }
+.head p.sub { max-width: 40rem; color: var(--muted); margin-top: 0.55rem; }
+.reveal { transition: opacity 0.7s ease, transform 0.7s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0s); }
+.js .reveal:not(.in) { opacity: 0; transform: translateY(26px); }
+
+/* how I build */
+.build { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(1.5rem, 5vw, 4rem); align-items: center; }
+.build .say { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.4rem, 2.6vw, 1.9rem); line-height: 1.2; letter-spacing: -0.02em; }
+.build .say em { font-style: normal; color: var(--accent); }
+.build .say + p { color: var(--muted); margin-top: 0.9rem; max-width: 30rem; }
+.stack { position: relative; display: flex; flex-direction: column; gap: 6px; padding-left: 1.6rem; }
+.stack::before { content: ""; position: absolute; left: 0.45rem; top: 0.6rem; bottom: 0.6rem; width: 2px; background: var(--line); }
+.stack::after { content: ""; position: absolute; left: calc(0.45rem - 4px); bottom: 0.4rem; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 5px var(--accent-soft); animation: climb 4.5s ease-in-out infinite; }
+@keyframes climb { 0% { bottom: 0.4rem; opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { bottom: calc(100% - 1.2rem); opacity: 0; } }
+.floor { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 0.8rem; align-items: center; padding: 0.8rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 5px; transition: transform 0.2s, border-color 0.2s; }
+.floor:hover { transform: translateX(6px); border-color: var(--accent); }
+.floor .lvl { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); }
+.floor h3 { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; }
+.floor p { font-size: 0.89rem; color: var(--muted); line-height: 1.4; }
+.floor.top { background: var(--accent); border-color: var(--accent); color: #fff; }
+.floor.top .lvl, .floor.top p { color: #fff; opacity: 0.85; }
+
+/* cards */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1.3rem 1.4rem; display: flex; flex-direction: column; gap: 0.65rem; min-width: 0; transition: opacity 0.7s ease, transform 0.35s cubic-bezier(.2,.7,.2,1), box-shadow 0.35s, border-color 0.35s; transition-delay: var(--d, 0s), 0s, 0s, 0s; }
+.card:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: 0 22px 40px -28px rgba(11, 110, 90, 0.55); }
+.card.wide { grid-column: 1 / -1; }
+.card h3 { font-size: 1.32rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+.outcome { display: flex; align-items: baseline; gap: 0.7rem; padding: 0.6rem 0.8rem; background: var(--accent-soft); border-radius: 6px; }
+.outcome .num { font-size: 1.75rem; flex: none; color: var(--signal); }
+.outcome p { font-size: 0.92rem; line-height: 1.35; }
+.outcome .mono { flex: none; color: var(--accent); }
+.built { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem; font-size: 0.86rem; color: var(--muted); }
+.built span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.built img { height: 15px; width: auto; }
+.built .t { font-family: var(--font-mono); font-size: 0.72rem; padding: 0.12rem 0.5rem; border: 1px solid var(--line); border-radius: 999px; }
+details { margin-top: auto; border-top: 1px solid var(--line); padding-top: 0.6rem; }
+summary { cursor: pointer; font-weight: 600; font-size: 0.95rem; color: var(--accent); }
+details ul { margin: 0.6rem 0 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.97rem; }
+details li::marker { color: var(--accent); }
+details[open] ul { animation: up 0.35s ease both; }
+
+.pillars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
+.pillars div { border-top: 2px solid var(--accent); padding-top: 0.55rem; font-size: 0.92rem; color: var(--muted); line-height: 1.4; }
+.pillars b { display: block; font-family: var(--font-display); font-size: 1.02rem; color: var(--ink); margin-bottom: 0.15rem; }
+.figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.fig { border: 1px solid var(--line); border-radius: 6px; padding: 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.speed { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.speed div { font-size: 0.88rem; line-height: 1.4; color: var(--muted); }
+.speed b { display: block; font-family: var(--font-display); font-size: 1rem; color: var(--ink); margin-bottom: 0.15rem; }
+.speed div:first-child { border-right: 1px dashed var(--line); padding-right: 0.75rem; }
+.ladder { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; align-items: end; }
+.ladder div { font-size: 0.78rem; line-height: 1.3; color: var(--muted); }
+.ladder i { display: block; background: var(--accent); border-radius: 2px 2px 0 0; margin-bottom: 0.35rem; transform-origin: bottom; transition: transform 0.8s cubic-bezier(.2,.7,.2,1); transition-delay: var(--ld, 0s); }
+.js .reveal:not(.in) .ladder i { transform: scaleY(0); }
+.ladder div:nth-child(1) i { height: 10px; opacity: 0.25; } .ladder div:nth-child(2) i { height: 22px; opacity: 0.45; --ld: 0.15s; }
+.ladder div:nth-child(3) i { height: 34px; opacity: 0.7; --ld: 0.3s; } .ladder div:nth-child(4) i { height: 46px; --ld: 0.45s; }
+.ladder b { display: block; font-family: var(--font-mono); font-weight: 500; color: var(--ink); }
+.phases { display: grid; grid-template-columns: 4.5rem repeat(3, minmax(0, 1fr)); gap: 4px; font-size: 0.88rem; }
+.phases .yr { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); align-self: center; }
+.phases .ph { background: var(--accent-soft); padding: 0.5rem 0.7rem; border-radius: 4px; color: var(--muted); line-height: 1.35; transition: background 0.2s, color 0.2s; }
+.phases .ph b { display: block; font-family: var(--font-display); font-size: 1rem; color: var(--ink); }
+.phases .ph:hover { background: var(--accent); color: #fff; } .phases .ph:hover b { color: #fff; }
+
+.rules { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.rules div { border-top: 2px solid var(--ink); padding-top: 0.7rem; }
+.rules h3 { font-size: 1.08rem; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 0.3rem; line-height: 1.2; }
+.rules p { color: var(--muted); font-size: 0.94rem; }
+
+.path { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.step { border-left: 2px solid var(--line); padding: 0.1rem 0 0.1rem 0.9rem; }
+.step.now { border-left-color: var(--accent); }
+.step h3 { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; margin: 0.15rem 0; }
+.step p { color: var(--muted); font-size: 0.94rem; }
+.cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+.cols h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; }
+.cols ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.3rem; color: var(--muted); font-size: 0.97rem; }
+
+/* closing */
+.close { background: var(--night); color: var(--on-night); margin-top: clamp(2.5rem, 6vw, 4.25rem); }
+.close-in { display: flex; flex-wrap: wrap; gap: 1.5rem 3rem; align-items: center; justify-content: space-between; padding: clamp(2.25rem, 5vw, 3.5rem) 0; }
+.close h2 { font-weight: 800; font-size: clamp(1.6rem, 3.4vw, 2.4rem); letter-spacing: -0.03em; line-height: 1.05; max-width: 30rem; }
+.close p { color: var(--on-night-muted); margin-top: 0.5rem; }
+.fine { border-top: 1px solid rgba(255,255,255,0.1); padding: 1.1rem 0 1.6rem; font-size: 0.8rem; color: var(--on-night-muted); }
+
+@media (max-width: 900px) {
+  .hero-in { grid-template-columns: minmax(0, 1fr); }
+  .portrait { order: -1; width: 12.5rem; margin: 0; }
+  .badge.b1 { left: 62%; top: 0; } .badge.b2 { right: auto; left: 70%; bottom: 30%; } .badge.b3 { left: 58%; bottom: -2%; }
+  .glance, .rules, .pillars, .path { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .glance div:nth-child(3) { padding-left: 0; border-left: 0; }
+  .glance div:nth-child(n+3) { border-top: 1px solid rgba(255,255,255,0.12); }
+  .build { grid-template-columns: minmax(0, 1fr); }
+  .nav ul { display: none; }
+}
+@media (max-width: 640px) {
+  .grid, .figs, .cols, .rules, .path, .phases { grid-template-columns: minmax(0, 1fr); }
+  .platforms .label { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .js .reveal:not(.in) { opacity: 1; transform: none; }
+  .track { flex-wrap: wrap; width: auto; gap: 0.6rem 2rem; }
+  .track [aria-hidden="true"] { display: none; }
+  .stack::after { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <header class="wrap nav">
+    <a class="me" href="#top"><img src="img/sushmitha-mercy.jpg" alt="">Sushmitha Mercy</a>
+    <nav aria-label="Sections">
+      <ul>
+        <li><a href="#strategy">Strategy</a></li>
+        <li><a href="#products">AI products</a></li>
+        <li><a href="#automation">Automation</a></li>
+        <li><a href="#own">Own products</a></li>
+        <li><a href="#career">Career</a></li>
+        <li><a href="https://www.linkedin.com/in/sushmitha-mercy">LinkedIn</a></li>
+      </ul>
+    </nav>
+  </header>
+</div>
+
+<div class="hero" id="top">
+  <canvas id="grid" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="hero-in">
+      <div>
+        <p class="mono">Director of AI &amp; Business Systems · New York</p>
+        <h1><span>AI that sits on top of</span> <span>the systems a business</span> <span><em>already runs on.</em></span></h1>
+        <p class="lede">I'm Sushmitha Mercy. I set AI strategy and guardrails, then ship agentic products on <strong>Claude</strong> and <strong>Agentforce</strong> that work from the CRM, finance, document and email systems a company already has.</p>
+        <div class="cta">
+          <a class="btn primary" href="#products">See the work</a>
+          <a class="btn ghost" href="https://www.linkedin.com/in/sushmitha-mercy">Connect on LinkedIn</a>
+        </div>
+      </div>
+      <div class="portrait">
+        <div class="ring"></div>
+        <div class="photo"><img src="img/sushmitha-mercy.jpg" alt="Portrait of Sushmitha Mercy" width="576" height="578"></div>
+        <span class="badge b1"><img src="img/claude.svg" alt="">Claude</span>
+        <span class="badge b2"><img src="img/salesforce.svg" alt="">Salesforce</span>
+        <span class="badge b3">MS · PMP</span>
+      </div>
+    </div>
+    <div class="glance" aria-label="At a glance">
+      <div><div class="num" data-to="8" data-suffix="+ yrs">8+ yrs</div><p>building and leading on the Salesforce platform</p></div>
+      <div><div class="num" data-to="30" data-prefix="~" data-suffix="%">~30%</div><p>less manual effort from the first production AI agent</p></div>
+      <div><div class="num" data-to="70" data-suffix="%">70%</div><p>less invoice processing time after billing automation</p></div>
+      <div><div class="num" data-to="50" data-suffix="%">50%</div><p>faster data flows after moving to real-time integrations</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="platforms" aria-label="Platforms I build on">
+  <span class="mono label">Platforms I build on</span>
+  <div class="marquee">
+    <div class="track">
+      <span class="brand"><img src="img/salesforce.svg" alt="">Salesforce</span>
+      <span class="brand"><img src="img/claude.svg" alt="">Claude</span>
+      <span class="brand"><i style="--c:#0176d3"></i>Agentforce</span>
+      <span class="brand"><i style="--c:#00a0df"></i>MuleSoft</span>
+      <span class="brand"><i style="--c:#0176d3"></i>Sales Cloud</span>
+      <span class="brand"><i style="--c:#0176d3"></i>Service Cloud</span>
+      <span class="brand"><i style="--c:#0176d3"></i>Marketing Cloud</span>
+      <span class="brand"><i style="--c:#0176d3"></i>CRM Analytics</span>
+      <span class="brand"><i style="--c:#0b6e5a"></i>Certinia</span>
+      <span class="brand" aria-hidden="true"><img src="img/salesforce.svg" alt="">Salesforce</span>
+      <span class="brand" aria-hidden="true"><img src="img/claude.svg" alt="">Claude</span>
+      <span class="brand" aria-hidden="true"><i style="--c:#0176d3"></i>Agentforce</span>
+      <span class="brand" aria-hidden="true"><i style="--c:#00a0df"></i>MuleSoft</span>
+      <span class="brand" aria-hidden="true"><i style="--c:#0176d3"></i>Sales Cloud</span>
+      <span class="brand" aria-hidden="true"><i style="--c:#0176d3"></i>Service Cloud</span>
+      <span class="brand" aria-hidden="true"><i style="--c:#0176d3"></i>Marketing Cloud</span>
+      <span class="brand" aria-hidden="true"><i style="--c:#0176d3"></i>CRM Analytics</span>
+      <span class="brand" aria-hidden="true"><i style="--c:#0b6e5a"></i>Certinia</span>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <section id="how">
+    <div class="build">
+      <div class="reveal">
+        <p class="mono">How I build</p>
+        <p class="say" style="margin-top:0.5rem">The model is the easy part. <em>The systems, the data and the people are the work.</em></p>
+        <p>Every product I ship is a layer on top of records the business already trusts, with a person approving anything that matters.</p>
+      </div>
+      <div class="stack reveal" style="--d:0.15s" aria-label="Four layers, from systems of record up to people">
+        <div class="floor top"><span class="lvl">04</span><div><h3>People decide</h3><p>Human approval on the actions that matter.</p></div></div>
+        <div class="floor"><span class="lvl">03</span><div><h3>Agents and consoles</h3><p>To-do lists, meeting briefs, drafted follow-ups, records updated from email.</p></div></div>
+        <div class="floor"><span class="lvl">02</span><div><h3>Integration and data readiness</h3><p>Real-time integrations and one source of truth.</p></div></div>
+        <div class="floor"><span class="lvl">01</span><div><h3>Systems of record</h3><p>CRM, ERP, finance, documents, email, calendar.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="strategy">
+    <div class="head reveal">
+      <p class="mono">01 · Strategy</p>
+      <h2>Deciding where AI goes, and how it is governed</h2>
+    </div>
+    <div class="grid">
+      <article class="card wide reveal">
+        <h3>An operating model for AI across the company</h3>
+        <p>Teams were running disconnected AI experiments with no shared view of what was being built or whether it paid off. I wrote the strategy that fixed that and took it to senior leadership.</p>
+        <div class="pillars">
+          <div><b>Center of Excellence</b>One representative from every business unit steers priorities.</div>
+          <div><b>Registry</b>Every initiative is registered and scored before it is built.</div>
+          <div><b>Owner and KPI</b>Each use case ties to revenue, cost or productivity.</div>
+          <div><b>Right tool</b>A guide for when chat is enough and when to integrate.</div>
+        </div>
+        <div class="figs">
+          <div class="fig">
+            <p class="mono">Two-speed delivery</p>
+            <div class="speed">
+              <div><b>Governed builds</b>High risk or sensitive data. Built centrally, fully reviewed.</div>
+              <div><b>Citizen builds</b>Approved tools, no sensitive data. Teams self-serve.</div>
+            </div>
+          </div>
+          <div class="fig">
+            <p class="mono">Data readiness scale</p>
+            <div class="ladder">
+              <div><i></i><b>L0</b>Not accessible</div>
+              <div><i></i><b>L1</b>Accessible, messy</div>
+              <div><i></i><b>L2</b>Structured, usable</div>
+              <div><i></i><b>L3</b>AI-ready</div>
+            </div>
+          </div>
+        </div>
+        <div class="outcome"><span class="mono">Outcome</span><p>Led to a combined AI and business systems function, which I proposed and now run.</p></div>
+      </article>
+
+      <article class="card wide reveal">
+        <h3>A two-year roadmap, from stable platform to AI at scale</h3>
+        <p>I owned the annual Salesforce roadmap across Sales Cloud, Service Cloud, Marketing Cloud, CRM Analytics and Agentforce.</p>
+        <div class="phases">
+          <span class="yr">2025</span>
+          <div class="ph"><b>Crawl</b>Foundation and stabilization</div>
+          <div class="ph"><b>Walk</b>Automation and scaling</div>
+          <div class="ph"><b>Run</b>AI-driven enhancement</div>
+          <span class="yr">2026</span>
+          <div class="ph"><b>Taxi</b>Trust, data and skills</div>
+          <div class="ph"><b>Take off</b>Embedded AI and adoption</div>
+          <div class="ph"><b>Cruise</b>Scale and return</div>
+        </div>
+        <div class="built"><span><img src="img/salesforce.svg" alt="">Salesforce</span><span class="t">Agentforce</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section id="products">
+    <div class="head reveal">
+      <p class="mono">02 · AI products</p>
+      <h2>Tools people open every day</h2>
+      <p class="sub">Built on Claude and Agentforce for an energy and sustainability services company. Described by what each does; client names and internal figures are left out.</p>
+    </div>
+    <div class="grid">
+      <article class="card reveal">
+        <h3>Account manager console</h3>
+        <p>One live page that tells each account manager where the quarter stands and what to do today.</p>
+        <div class="outcome"><span class="mono">Safeguard</span><p>Read-only. Each person sees only what their own CRM access allows.</p></div>
+        <div class="built"><span><img src="img/claude.svg" alt="">Claude</span><span><img src="img/salesforce.svg" alt="">Salesforce</span><span class="t">Calendar</span></div>
+        <details>
+          <summary>What it does</summary>
+          <ul>
+            <li>Quarter progress against goal, with the weekly pace needed.</li>
+            <li>Today's meetings matched to accounts, each with a brief written from the account's history.</li>
+            <li>Follow-ups due, and deals flagged as needing a nudge, worth watching or gaining momentum.</li>
+            <li>Ask about any account, plan the day, or find the deals most likely to close the gap.</li>
+          </ul>
+        </details>
+      </article>
+
+      <article class="card reveal" style="--d:0.1s">
+        <h3>Account growth console</h3>
+        <p>Shows each account manager where an existing client could be better served, and who to call.</p>
+        <div class="outcome"><span class="mono">Safeguard</span><p>People who have left a client are never suggested.</p></div>
+        <div class="built"><span><img src="img/claude.svg" alt="">Claude</span><span><img src="img/salesforce.svg" alt="">Salesforce</span><span class="t">Outreach tracking</span></div>
+        <details>
+          <summary>What it does</summary>
+          <ul>
+            <li>Service lines each client does not yet use.</li>
+            <li>The best contact, ranked by role, recency and number of touches.</li>
+            <li>Upcoming compliance deadlines per building, grouped by urgency and labelled with how confident the date is.</li>
+            <li>Suggestions can be marked contacted or not a fit.</li>
+          </ul>
+        </details>
+      </article>
+
+      <article class="card reveal">
+        <h3>Receivables console</h3>
+        <p>A weekly view of who paid, who has not and why, with reminders drafted for the right colleague.</p>
+        <div class="outcome"><span class="mono">Safeguard</span><p>Drafts only, and never to the client. A person sends every message.</p></div>
+        <div class="built"><span><img src="img/claude.svg" alt="">Claude</span><span><img src="img/salesforce.svg" alt="">Salesforce</span><span class="t">Accounting</span></div>
+        <details>
+          <summary>What it does</summary>
+          <ul>
+            <li>Past-due balances grouped by age.</li>
+            <li>Each overdue client classed as disputed, do not contact, broken promise, silent or in progress.</li>
+            <li>Reminders that firm up in tone with each round.</li>
+            <li>A cross-check for clients who owe money and also have an open deal.</li>
+          </ul>
+        </details>
+      </article>
+
+      <article class="card reveal" style="--d:0.1s">
+        <h3>The first production AI agent</h3>
+        <p>An Agentforce agent that reads inbound compliance emails and updates the records, replacing manual data entry in submission season.</p>
+        <div class="outcome"><span class="num" data-to="30" data-prefix="~" data-suffix="%">~30%</span><p>less manual analyst effort, with better data accuracy</p></div>
+        <div class="built"><span><img src="img/salesforce.svg" alt="">Agentforce</span><span class="t">Email</span><span class="t">Compliance</span></div>
+        <details>
+          <summary>Why this one first</summary>
+          <ul>
+            <li>High volume, repetitive and seasonal, so the saving was easy to measure.</li>
+            <li>Deliberately low risk, so the organization could learn to work alongside an agent before taking on anything larger.</li>
+            <li>What we learned shaped the governance model above.</li>
+          </ul>
+        </details>
+      </article>
+    </div>
+  </section>
+
+  <section id="automation">
+    <div class="head reveal">
+      <p class="mono">03 · Automation and integration</p>
+      <h2>The plumbing that makes AI possible</h2>
+    </div>
+    <div class="grid">
+      <article class="card reveal">
+        <h3>Legacy ETL to real-time integrations</h3>
+        <p>Led the program that retired an aging data pipeline between the CRM, backend databases and a client-facing application.</p>
+        <div class="outcome"><span class="num" data-to="50" data-suffix="%">50%</span><p>faster data flows, delivered in under four months</p></div>
+        <div class="built"><span><img src="img/salesforce.svg" alt="">Salesforce</span><span class="t">MuleSoft</span><span class="t">APIs</span></div>
+      </article>
+      <article class="card reveal" style="--d:0.1s">
+        <h3>Billing automation</h3>
+        <p>Automated billing between the CRM and the accounting system, and made the CRM the source of truth for billing contacts.</p>
+        <div class="outcome"><span class="num" data-to="70" data-suffix="%">70%</span><p>less invoice processing time, about a day saved per cycle</p></div>
+        <div class="built"><span><img src="img/salesforce.svg" alt="">Salesforce</span><span class="t">Flows</span><span class="t">Certinia</span></div>
+      </article>
+      <article class="card reveal">
+        <h3>Compliance workflows</h3>
+        <p>Automated the workflows behind New York City's Local Law 97 building emissions filings.</p>
+        <div class="outcome"><span class="num">5–8 hrs</span><p>saved per property</p></div>
+        <div class="built"><span><img src="img/salesforce.svg" alt="">Salesforce</span><span class="t">Local Law 97</span></div>
+      </article>
+      <article class="card reveal" style="--d:0.1s">
+        <h3>Adoption and cost</h3>
+        <p>Trained users on every new rollout, ran a weekly tips series, and cut cost through tool rationalization and vendor renegotiation.</p>
+        <div class="outcome"><span class="num" data-to="75" data-suffix="%">75%</span><p>increase in user adoption</p></div>
+        <div class="built"><span class="t">Training</span><span class="t">Vendor management</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section id="own">
+    <div class="head reveal">
+      <p class="mono">04 · Own products</p>
+      <h2>Built independently</h2>
+      <p class="sub">Two products I founded and built under Best Outcomes AI, outside my day job.</p>
+    </div>
+    <div class="grid">
+      <article class="card reveal">
+        <h3>Building Record</h3>
+        <p>One verified record per New York City building that fills every compliance filing, so the same facts are not collected again and again.</p>
+        <div class="outcome"><span class="num" data-to="61" data-suffix="%">61%</span><p>of an energy filing pre-filled on average, in a test on 10 buildings using public data</p></div>
+        <div class="built"><span><img src="img/claude.svg" alt="">Built with Claude</span><span class="t">Property data</span><span class="t">Public NYC data</span></div>
+        <details>
+          <summary>What it does</summary>
+          <ul>
+            <li>Every value carries its source, and the city's own records are checked against each other before filing.</li>
+            <li>Conflicts on floor area, unit counts, building IDs or subsidy status are flagged to fix first. 8 of the 10 test buildings had one.</li>
+            <li>Each filing gets a sheet marking what is filled, what to fix and what to collect from the owner.</li>
+            <li>Starts with LL84, LL97, LL87 and housing benchmarking; lender and incentive forms next.</li>
+          </ul>
+        </details>
+      </article>
+      <article class="card reveal" style="--d:0.1s">
+        <h3>Unchased, a receivables grader</h3>
+        <p>Drop in an aging report and see how much money nobody is chasing, graded A to F, with who to chase first.</p>
+        <div class="outcome"><span class="mono">Safeguard</span><p>The file is read in the browser and never uploaded.</p></div>
+        <div class="built"><span><img src="img/claude.svg" alt="">Built with Claude</span><span class="t">Accounts receivable</span></div>
+        <details>
+          <summary>What it does</summary>
+          <ul>
+            <li>Weights every open dollar by its age. All current scores 100; all over 90 days scores 0.</li>
+            <li>Shows the balance by age band.</li>
+            <li>Ranks customers and tags each one remind, chase or escalate.</li>
+          </ul>
+        </details>
+      </article>
+    </div>
+  </section>
+
+  <section id="approach">
+    <div class="head reveal">
+      <p class="mono">How I work</p>
+      <h2>Four rules I build by</h2>
+    </div>
+    <div class="rules">
+      <div class="reveal"><h3>Process and data before tools</h3><p>Score the data first. No model fixes data nobody can reach.</p></div>
+      <div class="reveal" style="--d:0.08s"><h3>An owner and a KPI, or it is not built</h3><p>Every use case has a named person and a way to measure it.</p></div>
+      <div class="reveal" style="--d:0.16s"><h3>People approve what matters</h3><p>Agents draft and brief. A person answers for what reaches a client.</p></div>
+      <div class="reveal" style="--d:0.24s"><h3>Governance speeds things up</h3><p>Clear tools and data tiers remove the hesitation that slows teams.</p></div>
+    </div>
+  </section>
+
+  <section id="career">
+    <div class="head reveal">
+      <p class="mono">Career</p>
+      <h2>From Salesforce specialist to leading AI</h2>
+    </div>
+    <div class="path">
+      <div class="step now reveal"><p class="mono">Apr 2026 to now</p><h3>Director of AI &amp; Business Systems</h3><p>Bright Power, New York</p></div>
+      <div class="step reveal" style="--d:0.08s"><p class="mono">Dec 2024 to Apr 2026</p><h3>Salesforce Technical Program Manager</h3><p>Bright Power, New York</p></div>
+      <div class="step reveal" style="--d:0.16s"><p class="mono">Jan 2021 to Nov 2024</p><h3>Salesforce Business Systems Engineer</h3><p>Bright Power, New York</p></div>
+      <div class="step reveal"><p class="mono">2020 to 2021</p><h3>Salesforce Business Analyst</h3><p>Adifice Technologies, Texas</p></div>
+      <div class="step reveal" style="--d:0.08s"><p class="mono">Sep 2018 to Aug 2020</p><h3>Graduate Research Assistant</h3><p>Texas State University</p></div>
+      <div class="step reveal" style="--d:0.16s"><p class="mono">Jul 2016 to Jun 2018</p><h3>Salesforce Technical Specialist</h3><p>McKinsey &amp; Company, Chennai</p></div>
+    </div>
+  </section>
+
+  <section id="credentials" class="last">
+    <div class="head reveal">
+      <p class="mono">Credentials</p>
+      <h2>Training and tools</h2>
+    </div>
+    <div class="cols reveal">
+      <div><h3>Education and certifications</h3><ul><li>MS, Technology Management</li><li>Bachelor's, Computer Science &amp; Engineering</li><li>Project Management Professional (PMP)</li><li>Salesforce Certified Administrator</li><li>Salesforce Certified Business Analyst</li></ul></div>
+      <div><h3>AI</h3><ul><li>AI strategy and governance</li><li>Use-case intake and prioritization</li><li>Agentic workflows</li><li>Claude and Agentforce</li><li>Adoption and change management</li></ul></div>
+      <div><h3>Business systems</h3><ul><li>Salesforce: Sales, Service and Marketing Cloud, CRM Analytics</li><li>Flows and Apex triggers</li><li>MuleSoft and integration architecture</li><li>Certinia</li><li>Roadmapping and vendor management</li></ul></div>
+    </div>
+  </section>
+</div>
+
+<div class="close" style="margin-top:0">
+  <div class="wrap">
+    <div class="close-in">
+      <div>
+        <h2>Building an agentic layer on your systems of record?</h2>
+        <p>I'm always glad to compare notes on AI strategy, governance and what it takes to ship.</p>
+      </div>
+      <a class="btn primary" href="https://www.linkedin.com/in/sushmitha-mercy">Connect on LinkedIn</a>
+    </div>
+    <p class="fine">© 2026 Sushmitha Mercy · Greater New York Area. Salesforce, Agentforce, MuleSoft, Claude and Certinia are trademarks of their respective owners, shown here to name the platforms I work with. No endorsement is implied.</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Reveal sections as they scroll into view.
+  var items = document.querySelectorAll('.reveal');
+  if (calm || !('IntersectionObserver' in window)) {
+    items.forEach(function (el) { el.classList.add('in'); });
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.12, rootMargin: '0px 0px -5% 0px' });
+    items.forEach(function (el) { io.observe(el); });
+  }
+
+  // Count numbers up the first time they are seen.
+  function count(el) {
+    var to = +el.dataset.to, pre = el.dataset.prefix || '', suf = el.dataset.suffix || '', t0 = null;
+    function step(t) {
+      if (!t0) t0 = t;
+      var p = Math.min((t - t0) / 1100, 1), eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = pre + Math.round(to * eased) + suf;
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  var nums = document.querySelectorAll('[data-to]');
+  if (!calm && 'IntersectionObserver' in window) {
+    var no = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { count(e.target); no.unobserve(e.target); } });
+    }, { threshold: 0.6 });
+    nums.forEach(function (el) { no.observe(el); });
+  }
+
+  // Hero: a grid of windows with signals rising through the floors.
+  var c = document.getElementById('grid'), ctx = c.getContext('2d'), W, H, gap = 30, pulses = [], dpr = Math.min(window.devicePixelRatio || 1, 2);
+  function size() {
+    var r = c.getBoundingClientRect();
+    W = r.width; H = r.height; c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (calm) draw();
+  }
+  function spawn() {
+    var col = Math.floor(Math.random() * (W / gap)) * gap + gap / 2;
+    pulses.push({ x: col, y: H + 20, v: 0.6 + Math.random() * 1.3, warm: Math.random() < 0.3 });
+  }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(159,180,171,0.13)';
+    for (var x = gap / 2; x < W; x += gap) for (var y = gap / 2; y < H; y += gap) ctx.fillRect(x - 1, y - 1, 2, 2);
+    pulses.forEach(function (p) {
+      var g = ctx.createLinearGradient(0, p.y, 0, p.y + 90);
+      var rgb = p.warm ? '240,180,94' : '90,209,177';
+      g.addColorStop(0, 'rgba(' + rgb + ',0.9)'); g.addColorStop(1, 'rgba(' + rgb + ',0)');
+      ctx.fillStyle = g; ctx.fillRect(p.x - 1, p.y, 2, 90);
+      ctx.fillStyle = 'rgba(' + rgb + ',1)'; ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
+    });
+  }
+  function tick() {
+    if (pulses.length < Math.max(8, W / 70) && Math.random() < 0.12) spawn();
+    pulses.forEach(function (p) { p.y -= p.v; });
+    pulses = pulses.filter(function (p) { return p.y > -100; });
+    draw(); requestAnimationFrame(tick);
+  }
+  window.addEventListener('resize', size);
+  size();
+  if (!calm) { for (var i = 0; i < 8; i++) { spawn(); pulses[i].y = Math.random() * H; } tick(); }
+})();
+</script>
+</body>
+</html>
