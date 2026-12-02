@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Unchased Receivables Grader</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: centred hero with a moving "aging lane" and one big drop target, then a visual report: stamp, money bar, three numbers, chase list. */
+:root {
+  --bg: #f3f6f4; --surface: #ffffff; --ink: #14241d; --muted: #5b6b63; --line: #d5ddd8;
+  --accent: #0f6b4f; --accent-ink: #ffffff; --accent-soft: #e2efe9;
+  --good: #0f6b4f; --warn: #9a6200; --bad: #a8321f; --chip-ink: #10201a;
+  --age-cur: #6fae96; --age-1: #d9b65a; --age-2: #dc9440; --age-3: #cf6a38; --age-4: #c2412c;
+  --display: "Bricolage Grotesque", "Arial Narrow", Arial, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1714; --surface: #17221d; --ink: #e6efea; --muted: #94a69d; --line: #2b3a33;
+  --accent: #58c39d; --accent-ink: #0b1612; --accent-soft: #1c3329;
+  --good: #58c39d; --warn: #e2b04a; --bad: #f0806a;
+  --age-cur: #4f9179; --age-1: #c9a548; --age-2: #d68a3a; --age-3: #dd7446; --age-4: #ef6a52;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1714; --surface: #17221d; --ink: #e6efea; --muted: #94a69d; --line: #2b3a33;
+  --accent: #58c39d; --accent-ink: #0b1612; --accent-soft: #1c3329;
+  --good: #58c39d; --warn: #e2b04a; --bad: #f0806a;
+  --age-cur: #4f9179; --age-1: #c9a548; --age-2: #d68a3a; --age-3: #dd7446; --age-4: #ef6a52;
+  color-scheme: dark }
+
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.5 }
+.page { max-width: 860px; margin: 0 auto; padding-block: 36px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 44px }
+h1, h2 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.08 }
+h1 { font-size: clamp(2.1rem, 6.4vw, 3.5rem); font-weight: 700; letter-spacing: -0.015em }
+h1 em { font-style: normal; color: var(--bad) }
+h2 { font-size: 1.4rem; font-weight: 700 }
+p { margin: 0 }
+.small { font-size: .875rem; color: var(--muted) }
+.label { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+
+.hero { display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center }
+.brand { font-family: var(--mono); font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; color: var(--accent) }
+
+/* Aging lane: invoices drift from current to 90+ and change colour as they age. */
+.lane { width: 100%; max-width: 640px; display: flex; flex-direction: column; gap: 6px }
+.track { position: relative; height: 46px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line);
+  display: grid; grid-template-columns: repeat(5, 1fr); overflow: hidden }
+.track span + span { border-left: 1px dashed var(--line) }
+.track i { position: absolute; top: 11px; width: 36px; height: 24px; border-radius: 5px; left: var(--rest); background: var(--c);
+  color: var(--chip-ink); font: 600 .8rem/24px var(--mono); font-style: normal; text-align: center;
+  animation: drift 11s linear infinite; animation-delay: var(--d) }
+@keyframes drift {
+  0% { left: 4px; background: var(--age-cur) } 25% { background: var(--age-1) } 50% { background: var(--age-2) }
+  75% { background: var(--age-3) } 100% { left: calc(100% - 40px); background: var(--age-4) } }
+.zones { display: grid; grid-template-columns: repeat(5, 1fr); font-family: var(--mono); font-size: .7rem; color: var(--muted) }
+
+.drop { width: 100%; max-width: 640px; border: 2px dashed var(--accent); border-radius: 18px; background: var(--surface); padding: 30px 22px;
+  display: flex; flex-direction: column; align-items: center; gap: 10px; transition: background .15s, transform .15s }
+.drop.over { background: var(--accent-soft); transform: scale(1.02) }
+.drop svg { width: 44px; height: 44px; color: var(--accent); animation: bob 2.4s ease-in-out infinite }
+@keyframes bob { 50% { transform: translateY(-6px) } }
+.drop strong { font-family: var(--display); font-size: 1.3rem }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 6px }
+button, .btn { font: 600 .95rem var(--body); border-radius: 99px; padding: 11px 20px; cursor: pointer;
+  border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); text-decoration: none; display: inline-block }
+button.ghost { background: transparent; color: var(--accent) }
+button:focus-visible, .btn:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+.msg { width: 100%; max-width: 640px; text-align: left; border-left: 4px solid var(--bad); background: var(--surface); padding: 12px 16px; border-radius: 6px }
+
+#report { display: flex; flex-direction: column; gap: 40px }
+.source { font-size: .875rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.chip { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase;
+  border: 1px solid currentColor; border-radius: 99px; padding: 2px 9px; white-space: nowrap; color: var(--warn) }
+
+.verdict { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 30px; align-items: center }
+.stamp { width: 150px; height: 150px; border-radius: 50%; border: 3px solid currentColor; outline: 1px solid currentColor; outline-offset: 5px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; transform: rotate(-7deg); margin: 8px }
+.stamp.in { animation: stamp .5s cubic-bezier(.2, 1.4, .4, 1) }
+@keyframes stamp { from { transform: rotate(-22deg) scale(1.7); opacity: 0 } }
+.stamp b { font-family: var(--display); font-size: 5rem; line-height: .9; font-weight: 700 }
+.stamp span { font-family: var(--mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase }
+.g-good { color: var(--good) } .g-warn { color: var(--warn) } .g-bad { color: var(--bad) }
+.money { min-width: 0; display: flex; flex-direction: column; gap: 14px }
+.stack { display: flex; height: 30px; border-radius: 8px; overflow: hidden; background: var(--accent-soft); animation: reveal .9s ease-out }
+@keyframes reveal { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0 0 0 0) } }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .85rem }
+.legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap }
+.legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block }
+.legend b { font-family: var(--mono); font-weight: 500; font-variant-numeric: tabular-nums }
+
+.figures { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line) }
+.figures > div { padding: 18px 18px 18px 0; min-width: 0; display: flex; flex-direction: column; gap: 6px }
+.figures > div + div { padding-left: 18px; border-left: 1px solid var(--line) }
+.value { font-family: var(--display); font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; line-height: 1.1 }
+.section { display: flex; flex-direction: column; gap: 14px }
+
+.rows { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden }
+.row { display: grid; grid-template-columns: 2ch minmax(0, 1fr) auto auto; gap: 4px 14px; align-items: center; padding: 14px 16px;
+  animation: rise .45s ease-out backwards; animation-delay: calc(var(--i) * 45ms) }
+.row + .row { border-top: 1px solid var(--line) }
+@keyframes rise { from { opacity: 0; transform: translateY(8px) } }
+.rk { font-family: var(--mono); color: var(--muted) }
+.who { min-width: 0; display: flex; flex-direction: column; gap: 4px }
+.who b { font-weight: 600; overflow-wrap: anywhere }
+.mini { height: 6px; border-radius: 3px; background: var(--accent-soft) }
+.mini span { display: block; height: 100%; border-radius: 3px; min-width: 4px }
+.amt { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 500 }
+.tag { font-size: .78rem; font-weight: 600; border-radius: 99px; padding: 3px 10px; border: 1px solid currentColor; white-space: nowrap; justify-self: end }
+.tag.esc { color: var(--bad) } .tag.chase { color: var(--warn) } .tag.remind { color: var(--muted) }
+
+.gate { border: 2px solid var(--accent); border-radius: 14px; background: var(--surface); padding: 20px; display: flex; flex-direction: column; gap: 8px }
+.gate strong { font-family: var(--display); font-size: 1.15rem }
+.gate-row { display: flex; flex-wrap: wrap; gap: 10px; margin-block: 4px }
+.gate input { flex: 1 1 220px; min-width: 0; font: 400 1rem var(--body); padding: 10px 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg); color: var(--ink) }
+.gate input:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px }
+#gateMsg.err { color: var(--bad) }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px }
+.note { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; min-width: 0; display: flex; flex-direction: column; gap: 6px }
+.note ol { margin: 4px 0 0; padding-left: 1.2em; font-size: .9rem; color: var(--muted) }
+.cta { background: var(--accent-soft); border-radius: 18px; padding: 28px 24px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center }
+.cta p { max-width: 52ch }
+details { font-size: .9rem; color: var(--muted) }
+details p { margin: 8px 0 0; max-width: 70ch }
+summary { cursor: pointer; font-weight: 600; color: var(--ink) }
+
+@media (max-width: 640px) {
+  .verdict { grid-template-columns: 1fr; gap: 14px; justify-items: center } .money { width: 100% }
+  .stamp { width: 124px; height: 124px } .stamp b { font-size: 4rem }
+  .figures { grid-template-columns: 1fr } .figures > div, .figures > div + div { padding: 14px 0; border-left: 0 }
+  .figures > div + div { border-top: 1px solid var(--line) }
+  .row { grid-template-columns: 2ch minmax(0, 1fr) auto } .tag { grid-column: 2 / -1; justify-self: start }
+  .pair { grid-template-columns: 1fr }
+}
+@media (prefers-reduced-motion: reduce) {
+  .track i { animation: none } .drop svg, .stamp.in, .stack, .row { animation: none } .drop.over { transform: none }
+}
+</style>
+
+<div class="page">
+  <header class="hero">
+    <span class="brand" id="brandName">Unchased</span>
+    <h1>How much of your money is <em>nobody chasing?</em></h1>
+
+    <div class="lane" aria-hidden="true">
+      <div class="track">
+        <span></span><span></span><span></span><span></span><span></span>
+        <i style="--d:0s;--rest:5%;--c:var(--age-cur)">$</i>
+        <i style="--d:-2.2s;--rest:25%;--c:var(--age-1)">$</i>
+        <i style="--d:-4.4s;--rest:45%;--c:var(--age-2)">$</i>
+        <i style="--d:-6.6s;--rest:65%;--c:var(--age-3)">$</i>
+        <i style="--d:-8.8s;--rest:86%;--c:var(--age-4)">$</i>
+      </div>
+      <div class="zones"><span>Current</span><span>1–30</span><span>31–60</span><span>61–90</span><span>90+ days</span></div>
+    </div>
+    <p class="small">The longer an invoice sits, the harder it is to collect.</p>
+
+    <section class="drop" id="drop" aria-label="Upload your aging report">
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 30V8M15 17l9-9 9 9M8 30v8a2 2 0 0 0 2 2h28a2 2 0 0 0 2-2v-8"/></svg>
+      <strong>Drop your aging report here</strong>
+      <span class="small">CSV or Excel. Read in your browser, never uploaded.</span>
+      <div class="actions">
+        <input type="file" id="file" accept=".csv,.txt,.xlsx,.xls" hidden>
+        <button type="button" id="pick">Choose file</button>
+        <button type="button" id="sample" class="ghost">Show example</button>
+      </div>
+    </section>
+    <div class="msg" id="msg" role="alert" hidden></div>
+  </header>
+
+  <main id="report">
+    <div class="source" id="source"></div>
+
+    <section class="verdict">
+      <div class="stamp" id="stamp"><b id="grade">–</b><span id="score"></span></div>
+      <div class="money">
+        <h2 id="verdictLine"></h2>
+        <div class="stack" id="stack"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+    </section>
+
+    <section class="figures" id="figures"></section>
+
+    <section class="section">
+      <h2>Chase these first</h2>
+      <ol class="rows" id="chase"></ol>
+      <form class="gate" id="gate" name="grader-leads" method="POST" data-netlify="true" novalidate hidden>
+        <input type="hidden" name="grade"><input type="hidden" name="score"><input type="hidden" name="source">
+        <strong>See all <span id="gateCount"></span> overdue customers</strong>
+        <div class="gate-row">
+          <label class="sr" for="leadEmail">Work email</label>
+          <input type="email" id="leadEmail" name="email" placeholder="you@company.com" autocomplete="email" required>
+          <button type="submit" id="leadSubmit">Unlock the full list</button>
+        </div>
+        <span class="small" id="gateMsg" role="status"></span>
+        <span class="small">Only your email and grade are sent. Your file stays in your browser. We will email you about <span id="gateName">Unchased</span>; unsubscribe any time.</span>
+      </form>
+    </section>
+
+    <section class="pair" id="pair"></section>
+
+    <section class="cta">
+      <h2>Get this list every morning</h2>
+      <p><span id="ctaName">Unchased</span> ranks who to chase each day and drafts the reminder emails for you to approve.</p>
+      <div class="actions">
+        <a class="btn" id="ctaLink" href="#" target="_blank" rel="noopener" hidden>Book a 15-minute walkthrough</a>
+        <button type="button" id="copy" class="ghost">Copy summary for your CFO</button>
+      </div>
+      <span class="small" id="copied" role="status"></span>
+    </section>
+
+    <details>
+      <summary>How the grade is worked out</summary>
+      <p>Each dollar of open balance is weighted by its age: current 0, 1–30 days 0.25, 31–60 days 0.5, 61–90 days 0.8, over 90 days 1. The score is 100 minus the weighted share of your total, so a ledger that is all current scores 100 and one that is all over 90 days scores 0.</p>
+      <p>Grades: A is 90 or more, B is 80–89, C is 70–79, D is 60–69, F is below 60. Ages are counted from the due date to today. Dates like 03/04/2026 are read as month/day/year. Credit balances reduce a customer's total.</p>
+      <p>Works with the QuickBooks A/R Aging Summary and A/R Aging Detail reports, or any invoice list with customer, due date and balance columns.</p>
+    </details>
+  </main>
+</div>
+
+<script>
+// Set these values before you publish the page.
+// leadEndpoint is where the email gate posts. build.sh sets it to '/' in site/index.html, which sends leads to Netlify Forms.
+const CONFIG = { product: 'Unchased', ctaUrl: '', leadEndpoint: '' };
+
+/*LOGIC-START*/
+const KEYS = ['cur', 'b1', 'b2', 'b3', 'b4'];
+const LABELS = { cur: 'Current', b1: '1–30 days', b2: '31–60 days', b3: '61–90 days', b4: 'Over 90 days' };
+const WEIGHT = { cur: 0, b1: 0.25, b2: 0.5, b3: 0.8, b4: 1 };
+
+function parseCSV(text) {
+  text = String(text).replace(/^﻿/, '');
+  const head = text.split(/\r?\n/).slice(0, 12).join('\n');
+  let delim = ',', best = 0;
+  for (const d of [',', ';', '\t']) { const c = head.split(d).length; if (c > best) { best = c; delim = d; } }
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) {
+      if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+      else cell += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === delim) { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(cell); rows.push(row); row = []; cell = '';
+    } else cell += ch;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+
+function num(v) {
+  if (typeof v === 'number') return v;
+  const s = String(v == null ? '' : v).trim();
+  if (!s) return 0;
+  const neg = /^\(.*\)$/.test(s) || /^[-−]/.test(s) || /-$/.test(s);
+  const n = parseFloat(s.replace(/[^0-9.]/g, ''));
+  if (isNaN(n)) return NaN;
+  return neg ? -n : n;
+}
+
+function parseDate(v) {
+  if (v instanceof Date) return isNaN(v) ? null : v;
+  if (typeof v === 'number') return v > 20000 && v < 80000 ? new Date(Date.UTC(1899, 11, 30) + v * 864e5) : null;
+  const s = String(v == null ? '' : v).trim();
+  let m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
+  if (m) { const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]; return new Date(y, +m[1] - 1, +m[2]); }
+  m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+  if (/[a-z]{3}/i.test(s) && /\d{4}/.test(s)) { const d = new Date(s); return isNaN(d) ? null : d; }
+  return null;
+}
+
+function bucketOf(header) {
+  const h = String(header == null ? '' : header).toLowerCase().replace(/[–—]/g, '-').replace(/\s/g, '')
+    .replace(/dayspastdue|pastdue|days|day/g, '');
+  if (h === 'current') return 'cur';
+  const m = h.match(/^(>|over)?(\d+)(-(\d+)|to(\d+)|\+|andover|ormore|andabove|andolder)?$/);
+  if (!m || (!m[1] && !m[3])) return null;
+  let start = +m[2];
+  const open = m[1] || (m[3] && !m[4] && !m[5]);
+  if (open && start % 10 === 0) start += 1;
+  return start <= 0 ? 'cur' : start <= 30 ? 'b1' : start <= 60 ? 'b2' : start <= 90 ? 'b3' : 'b4';
+}
+
+function ageBucket(days) { return days <= 0 ? 'cur' : days <= 30 ? 'b1' : days <= 60 ? 'b2' : days <= 90 ? 'b3' : 'b4'; }
+
+function findCol(cells, patterns) {
+  for (const p of patterns) { const i = cells.findIndex(c => p.test(c)); if (i >= 0) return i; }
+  return -1;
+}
+
+function analyze(rows, today) {
+  const map = new Map();
+  const get = name => {
+    if (!map.has(name)) map.set(name, { name, cur: 0, b1: 0, b2: 0, b3: 0, b4: 0, oldest: null, invoices: 0, lastContact: null, owner: '' });
+    return map.get(name);
+  };
+  let mode = null, hasContact = false, hasOwner = false;
+
+  for (let i = 0; i < Math.min(rows.length, 25) && !mode; i++) {
+    const r = rows[i] || [];
+    const buckets = r.map(bucketOf);
+    const cells = r.map(c => String(c == null ? '' : c).trim().toLowerCase());
+    if (buckets.filter(Boolean).length >= 2) {
+      mode = 'summary';
+      let nameCol = findCol(cells, [/customer|client/, /name|company/]);
+      if (nameCol < 0) nameCol = 0;
+      for (const row of rows.slice(i + 1)) {
+        const name = String(row[nameCol] == null ? '' : row[nameCol]).trim();
+        if (!name || /^(grand )?total/i.test(name)) continue;
+        const add = {}; let any = false;
+        buckets.forEach((b, c) => { if (b) { const n = num(row[c]); if (isFinite(n) && n !== 0) { add[b] = (add[b] || 0) + n; any = true; } } });
+        if (!any) continue;
+        const cst = get(name);
+        for (const k in add) cst[k] += add[k];
+      }
+    } else {
+      const due = findCol(cells, [/^due ?date$/, /due date/, /^due$/]);
+      const bal = findCol(cells, [/open balance/, /balance due|amount due|outstanding/, /^balance$/, /balance/, /^amount$/, /^total$/]);
+      const cust = findCol(cells, [/^customer$/, /customer|client/, /^name$|company/]);
+      if (due < 0 || bal < 0 || cust < 0) continue;
+      mode = 'detail';
+      const last = findCol(cells, [/last ?(contact|note|activity|touch|ar)/]);
+      const own = findCol(cells, [/collector/, /owner|assigned/]);
+      hasContact = last >= 0; hasOwner = own >= 0;
+      for (const row of rows.slice(i + 1)) {
+        const name = String(row[cust] == null ? '' : row[cust]).trim();
+        const d = parseDate(row[due]); const b = num(row[bal]);
+        if (!name || /^total/i.test(name) || !d || !isFinite(b) || b === 0) continue;
+        const days = Math.floor((today - d) / 864e5);
+        const cst = get(name);
+        cst[ageBucket(days)] += b; cst.invoices++;
+        if (b > 0 && (cst.oldest === null || days > cst.oldest)) cst.oldest = days;
+        if (hasContact) { const lc = parseDate(row[last]); if (lc && (!cst.lastContact || lc > cst.lastContact)) cst.lastContact = lc; }
+        if (hasOwner && !cst.owner) cst.owner = String(row[own] == null ? '' : row[own]).trim();
+      }
+    }
+  }
+  if (!mode) return { error: 'columns' };
+
+  const customers = [...map.values()].map(c => {
+    c.total = KEYS.reduce((s, k) => s + c[k], 0);
+    c.pastDue = c.b1 + c.b2 + c.b3 + c.b4;
+    c.over30 = c.b2 + c.b3 + c.b4;
+    c.silentDays = c.lastContact ? Math.floor((today - c.lastContact) / 864e5) : null;
+    c.tag = c.b4 > 0 ? 'Escalate' : c.b2 + c.b3 > 0 ? 'Chase now' : 'Remind';
+    c.oldestBucket = [...KEYS].reverse().find(k => c[k] > 0) || 'cur';
+    return c;
+  }).filter(c => c.total > 0);
+  if (!customers.length) return { error: 'empty' };
+
+  const totals = {}; KEYS.forEach(k => totals[k] = customers.reduce((s, c) => s + Math.max(c[k], 0), 0));
+  const total = KEYS.reduce((s, k) => s + totals[k], 0);
+  const pastDue = total - totals.cur;
+  const weighted = KEYS.reduce((s, k) => s + totals[k] * WEIGHT[k], 0) / total;
+  const score = Math.round(100 * (1 - weighted));
+  const grade = score >= 90 ? 'A' : score >= 80 ? 'B' : score >= 70 ? 'C' : score >= 60 ? 'D' : 'F';
+  const overdue = customers.filter(c => c.pastDue > 0).sort((a, b) => b.over30 - a.over30 || b.pastDue - a.pastDue);
+  const byPastDue = [...overdue].sort((a, b) => b.pastDue - a.pastDue);
+  const topN = Math.min(10, byPastDue.length);
+  const topSum = byPastDue.slice(0, topN).reduce((s, c) => s + c.pastDue, 0);
+  const silent = hasContact ? overdue.filter(c => c.silentDays === null || c.silentDays > 30) : [];
+  const unassigned = hasOwner ? overdue.filter(c => !c.owner) : [];
+  const sum = list => list.reduce((s, c) => s + c.pastDue, 0);
+  return { mode, customers, totals, total, pastDue, over60: totals.b3 + totals.b4, score, grade, overdue,
+    topN, topSum, topShare: pastDue ? topSum / pastDue : 0, hasContact, hasOwner,
+    silent, silentSum: sum(silent), unassigned, unassignedSum: sum(unassigned) };
+}
+/*LOGIC-END*/
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = n => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
+const pct = n => Math.round(n * 100) + '%';
+const startOfToday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const AGE_COLOR = { cur: 'var(--age-cur)', b1: 'var(--age-1)', b2: 'var(--age-2)', b3: 'var(--age-3)', b4: 'var(--age-4)' };
+let current = null;
+const FREE_ROWS = 3;
+let unlocked = true; // public demo: no email gate, so nothing is ever sent
+try { unlocked = localStorage.getItem('graderUnlocked') === '1'; } catch (e) {}
+const isGated = r => !r.sample && !unlocked && r.overdue.length > FREE_ROWS;
+
+// Numbers count up to their value. The final text is in the page from the start, so it reads correctly without animation.
+const fmtN = (v, f) => f === 'money' ? money(v) : f === 'pct' ? Math.round(v) + '%' : String(Math.round(v));
+const N = (v, f) => `<span data-n="${v}" data-f="${f}">${fmtN(v, f)}</span>`;
+function countUp() {
+  if (calm) return;
+  const els = [...document.querySelectorAll('#report [data-n]')], t0 = performance.now();
+  const step = now => {
+    const t = Math.min(1, (now - t0) / 800), e = 1 - Math.pow(1 - t, 3);
+    els.forEach(el => { el.textContent = fmtN(+el.dataset.n * e, el.dataset.f); });
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function sampleRows() {
+  const t = startOfToday(), fmt = days => { const d = new Date(t - days * 864e5); return (d.getMonth() + 1) + '/' + d.getDate() + '/' + d.getFullYear(); };
+  const data = [
+    ['Alder & Finch Architects', [[12, 8400], [41, 6200]], 9, 'Priya'], ['Brightwater Dental Group', [[97, 14800], [66, 5200]], 44, 'Marcus'],
+    ['Calloway Freight', [[-10, 22000]], 3, 'Priya'], ['Dunmore Property Co', [[125, 31500], [95, 9800], [33, 4100]], 61, ''],
+    ['Eastgate Veterinary', [[5, 2300]], 5, 'Marcus'], ['Fennel & Rye Catering', [[72, 7600]], 38, ''],
+    ['Garnet Hill School', [[-20, 18500], [18, 6400]], 12, 'Priya'], ['Harlow Print Works', [[48, 11200], [20, 3900]], 15, 'Marcus'],
+    ['Ivory Lane Interiors', [[152, 9400]], 90, ''], ['Juniper Health Partners', [[-5, 27500]], 2, 'Priya'],
+    ['Kestrel Logistics', [[35, 16800], [64, 12400]], 33, 'Marcus'], ['Lowell Street Bakery', [[8, 1800]], 8, 'Priya'],
+    ['Marlow Engineering', [[-15, 41000], [25, 12500]], 6, 'Marcus'], ['Northfield Cycles', [[83, 5600], [110, 4200]], 52, ''],
+    ['Orchard Row Apartments', [[45, 23800]], 21, 'Priya'], ['Pemberton Legal', [[-8, 15200]], 4, 'Marcus'],
+    ['Quillfeather Media', [[58, 8800], [28, 5100]], 47, 'Priya'], ['Redcliff Brewing', [[15, 7300]], 10, 'Marcus'],
+    ['Saltmarsh Surveyors', [[101, 18900]], 35, 'Priya'], ['Tamarind Travel', [[-12, 9600], [3, 2800]], 3, 'Marcus'],
+    ['Underhill Roofing', [[39, 6700]], null, ''], ['Vantage Point Optics', [[-25, 33000]], 7, 'Priya'],
+    ['Wexford Tool Hire', [[22, 4900], [68, 10300]], 29, 'Marcus'], ['Yarrow Landscape Design', [[-3, 12800]], 1, 'Priya']
+  ];
+  const rows = [['Customer', 'Due Date', 'Open Balance', 'Last Contact', 'Collector']];
+  data.forEach(([name, invs, last, owner]) => invs.forEach(([days, amt]) => rows.push([name, fmt(days), amt, last === null ? '' : fmt(last), owner])));
+  return rows;
+}
+
+function fail(kind) {
+  const text = {
+    columns: 'This file does not look like an aging report. It needs either aging columns (Current, 1 - 30, 31 - 60, 61 - 90, 91 and over) or an invoice list with Customer, Due Date and Open Balance columns. In QuickBooks, run Reports → A/R Aging Summary and export it.',
+    empty: 'The columns were found, but no customer has an open balance. Check that the export includes unpaid invoices.',
+    read: 'This file could not be read. Export the report again as CSV or Excel and try once more.'
+  }[kind] || kind;
+  $('msg').textContent = text; $('msg').hidden = false;
+}
+
+function run(rows, sourceHtml, sample) {
+  const r = analyze(rows, startOfToday());
+  if (r.error) return fail(r.error);
+  r.sample = !!sample; r.sourceHtml = sourceHtml;
+  $('msg').hidden = true; current = r; render(r, sourceHtml);
+  if (!sample) $('report').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+}
+
+function render(r, sourceHtml) {
+  $('source').innerHTML = sourceHtml;
+  const gated = isGated(r);
+  $('gate').hidden = !gated;
+  $('gateCount').textContent = Math.min(15, r.overdue.length);
+
+  const stamp = $('stamp');
+  stamp.className = 'stamp ' + (r.score >= 80 ? 'g-good' : r.score >= 70 ? 'g-warn' : 'g-bad');
+  void stamp.offsetWidth; stamp.classList.add('in');
+  $('grade').textContent = r.grade; $('score').innerHTML = N(r.score, 'int') + ' / 100';
+  $('verdictLine').innerHTML = { A: 'In good shape.', B: 'Mostly healthy.', C: 'Your cash is starting to age.', D: 'Too much of your cash is stuck.', F: 'Most of your cash is overdue.' }[r.grade] + ` ${N(r.total, 'money')} is owed to you.`;
+
+  $('stack').innerHTML = KEYS.filter(k => r.totals[k] > 0).map(k => `<span style="flex:0 0 ${(r.totals[k] / r.total * 100).toFixed(2)}%;background:${AGE_COLOR[k]}" title="${LABELS[k]}"></span>`).join('');
+  $('legend').innerHTML = KEYS.map(k => `<span><i style="background:${AGE_COLOR[k]}"></i>${LABELS[k]} <b>${money(r.totals[k])}</b></span>`).join('');
+
+  $('figures').innerHTML = [
+    [N(r.pastDue, 'money'), `past due, ${pct(r.pastDue / r.total)} of what you are owed`],
+    [N(r.totals.b4, 'money'), r.totals.b4 > 0 ? 'over 90 days old. Escalate now.' : 'over 90 days old. Nothing to escalate.'],
+    [N(r.topShare * 100, 'pct'), `of it sits with your top ${r.topN} account${r.topN === 1 ? '' : 's'}`]
+  ].map(([v, l]) => `<div><div class="value">${v}</div><div class="small">${l}</div></div>`).join('');
+
+  const detail = r.mode === 'detail';
+  const tagClass = { 'Escalate': 'esc', 'Chase now': 'chase', 'Remind': 'remind' };
+  const shown = r.overdue.slice(0, gated ? FREE_ROWS : 15);
+  const maxPD = Math.max(...r.overdue.slice(0, 15).map(c => c.pastDue), 1);
+  $('chase').innerHTML = shown.map((c, i) => {
+    const sub = [detail && c.oldest !== null ? c.oldest + ' days overdue' : 'Oldest: ' + LABELS[c.oldestBucket].toLowerCase()];
+    if (r.hasContact && (c.silentDays === null || c.silentDays > 30)) sub.push(c.silentDays === null ? 'no contact recorded' : 'no contact in ' + c.silentDays + ' days');
+    if (r.hasOwner && !c.owner) sub.push('nobody assigned');
+    return `<li class="row" style="--i:${i}"><span class="rk">${i + 1}</span><div class="who"><b>${esc(c.name)}</b><span class="small">${sub.join(' · ')}</span><span class="mini"><span style="width:${(c.pastDue / maxPD * 100).toFixed(1)}%;background:${AGE_COLOR[c.oldestBucket]}"></span></span></div><span class="amt">${money(c.pastDue)}</span><span class="tag ${tagClass[c.tag]}">${c.tag}</span></li>`;
+  }).join('');
+
+  const list = items => items.length ? '<ol>' + items.slice(0, 5).map(c => `<li>${esc(c.name)} · ${money(c.pastDue)}</li>`).join('') + '</ol>' : '';
+  const quiet = r.hasContact
+    ? `<div class="note"><span class="label">Gone quiet</span><span class="value">${N(r.silentSum, 'money')}</span><span class="small">${r.silent.length} overdue customer${r.silent.length === 1 ? '' : 's'}, no contact in 30+ days</span>${list(r.silent)}</div>`
+    : `<div class="note"><span class="label">Gone quiet</span><span class="small">Add a “Last Contact” column to your export to see who nobody has spoken to in 30 days.</span></div>`;
+  const owner = r.hasOwner
+    ? `<div class="note"><span class="label">Nobody assigned</span><span class="value">${N(r.unassignedSum, 'money')}</span><span class="small">${r.unassigned.length} overdue customer${r.unassigned.length === 1 ? '' : 's'} with no collector</span>${list(r.unassigned)}</div>`
+    : `<div class="note"><span class="label">Nobody assigned</span><span class="small">Add a “Collector” column to your export to see what no one is responsible for.</span></div>`;
+  $('pair').innerHTML = quiet + owner;
+  $('copied').textContent = '';
+  countUp();
+}
+
+function summaryText(r) {
+  const lines = [`Receivables grade: ${r.grade} (${r.score}/100)`, `Total open: ${money(r.total)}`,
+    `Past due: ${money(r.pastDue)} (${pct(r.pastDue / r.total)})`, `Over 60 days: ${money(r.over60)}`, `Over 90 days: ${money(r.totals.b4)}`];
+  if (r.hasContact) lines.push(`No contact in 30+ days: ${r.silent.length} customers, ${money(r.silentSum)}`);
+  if (r.hasOwner) lines.push(`Nobody assigned: ${r.unassigned.length} customers, ${money(r.unassignedSum)}`);
+  lines.push('', 'Chase first:');
+  r.overdue.slice(0, isGated(r) ? FREE_ROWS : 5).forEach((c, i) => lines.push(`${i + 1}. ${c.name}: ${money(c.pastDue)} past due (${c.tag.toLowerCase()})`));
+  return lines.join('\n');
+}
+
+function loadScript(src) {
+  return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+}
+
+async function handleFile(file) {
+  if (!file) return;
+  const label = `<span>From ${esc(file.name)}</span>`;
+  try {
+    let rows;
+    if (/\.xlsx?$/i.test(file.name)) {
+      if (!window.XLSX) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+      const wb = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
+      rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: '' });
+    } else rows = parseCSV(await file.text());
+    run(rows, label);
+  } catch (e) { fail('read'); }
+}
+
+function showSample() {
+  run(sampleRows(), '<span class="chip">Example data</span><span>Drop in your own report to see yours.</span>', true);
+}
+
+$('gateName').textContent = CONFIG.product;
+$('gate').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = $('gateMsg'), email = $('leadEmail').value.trim();
+  msg.className = 'small';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { msg.className = 'small err'; msg.textContent = 'Enter a valid email address, like you@company.com.'; return; }
+  if (CONFIG.leadEndpoint) {
+    $('leadSubmit').disabled = true; msg.textContent = 'Unlocking…';
+    try {
+      const body = new URLSearchParams({ 'form-name': 'grader-leads', email, grade: current.grade, score: String(current.score), source: 'receivables-grader' });
+      const res = await fetch(CONFIG.leadEndpoint, { method: 'POST', body: body.toString(), headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' } });
+      if (!res.ok) throw new Error(res.status);
+    } catch (err) {
+      $('leadSubmit').disabled = false; msg.className = 'small err';
+      msg.textContent = 'Your email could not be saved. Check your connection and try again.'; return;
+    }
+    $('leadSubmit').disabled = false;
+  }
+  unlocked = true;
+  try { localStorage.setItem('graderUnlocked', '1'); } catch (err) {}
+  msg.textContent = '';
+  render(current, current.sourceHtml);
+});
+
+$('brandName').textContent = CONFIG.product; $('ctaName').textContent = CONFIG.product;
+if (CONFIG.ctaUrl) { $('ctaLink').href = CONFIG.ctaUrl; $('ctaLink').hidden = false; }
+$('pick').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', e => { handleFile(e.target.files[0]); e.target.value = ''; });
+$('sample').addEventListener('click', showSample);
+const drop = $('drop');
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => handleFile(e.dataTransfer.files[0]));
+$('copy').addEventListener('click', () => {
+  if (!current) return;
+  const text = summaryText(current);
+  navigator.clipboard.writeText(text).then(() => { $('copied').textContent = 'Summary copied.'; })
+    .catch(() => { $('copied').textContent = text; $('copied').style.whiteSpace = 'pre-wrap'; });
+});
+showSample();
+</script>
